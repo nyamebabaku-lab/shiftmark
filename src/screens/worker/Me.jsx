@@ -1,3 +1,4 @@
+import { AppLockSwitch } from '../../components/AppLock';
 import { useState } from 'react';
 import { MapPin, BatteryCharging, Bell, ShieldCheck, LogOut, KeyRound, Moon, RefreshCw, Smartphone, Info } from 'lucide-react';
 import { useStore, setPrefs, signOut, sync, api } from '../../data/store';
@@ -28,11 +29,13 @@ export function GeneralSettings() {
   const lastSync = useStore((s) => s.lastSync);
   const syncing = useStore((s) => s.syncing);
   const syncError = useStore((s) => s.syncError);
+  const session = useStore((s) => s.session);
   const [pwOpen, setPwOpen] = useState(false);
   return (
     <>
       <Card className="divide-y divide-slate-100 px-4 dark:divide-white/5">
         <Toggle checked={prefs.dark ?? false} onChange={(v) => setPrefs({ dark: v })} label={<span className="inline-flex items-center gap-2"><Moon className="h-4 w-4" />Dark mode</span>} />
+        <AppLockSwitch user={session ? { id: session.userId } : null} appName="ShiftMark" />
         <button onClick={sync} className="flex w-full items-center justify-between py-3 text-left">
           <span><span className="flex items-center gap-2 text-sm font-semibold text-slate-800 dark:text-slate-100"><RefreshCw className={`h-4 w-4 ${syncing ? 'animate-spin' : ''}`} />Sync now</span><span className="block text-xs text-slate-500">Last synced {ago(lastSync)}{outbox ? ` · ${outbox} change(s) waiting` : ''}</span>{syncError && <span className="block text-xs text-rose-600">{syncError}</span>}</span>
         </button>

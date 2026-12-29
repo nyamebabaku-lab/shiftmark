@@ -1,3 +1,4 @@
+import { AppLock } from './components/AppLock';
 import { useEffect } from 'react';
 import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Home, CalendarDays, Wallet, User, Radio, Users, FileBarChart, Settings } from 'lucide-react';
@@ -129,7 +130,13 @@ export default function App() {
   }
   return (
     <HashRouter>
-      {body}
+      <AppLock user={!hydrated ? undefined : session ? { id: session.userId, name: me?.name } : null} appName={APP_ROLE === 'admin' ? 'ShiftMark Admin' : 'ShiftMark'} color="#0a1020" secret="password" onSignOut={async () => {
+        const n = useStore.getState().outbox.length;
+        if (n && !confirm(`${n} change(s) haven't reached the server yet. Sign out anyway? They will be lost.`)) return;
+        await signOut();
+      }}>
+        {body}
+      </AppLock>
       <Toasts />
     </HashRouter>
   );
